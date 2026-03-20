@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sulyap Langit — Weather Forecast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">🌤</span>
+        <span class="logo-text">Sulyap<span class="logo-accent">Langit</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#forecast" class="nav-link">Forecast</a>
+        <a href="#about" class="nav-link">About</a>
+      </div>
+      <div class="nav-badge">Lab Work 1 · AJAX</div>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="home">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-orb orb-4"></div>
+
+    <div class="hero-inner">
+      <!-- HERO TEXT -->
+      <div class="hero-text">
+        <div class="hero-tag">Real-time Weather Intelligence</div>
+        <h1 class="hero-title">Know Your Sky,<br><span class="hero-accent">Anytime.</span></h1>
+        <p class="hero-sub">Search any city worldwide and get live temperature, precipitation, wind data, and a 7-day forecast — all powered by OpenWeatherMap via AJAX.</p>
+      </div>
+
+      <!-- SEARCH CARD — centered below hero text -->
+      <div class="search-card" id="forecast">
+        <div class="search-card-header">
+          <span class="sc-label">Search Location</span>
+          <div class="unit-toggle">
+            <span class="unit active" id="unitC" onclick="switchUnit('C')">°C</span>
+            <span class="unit-sep">|</span>
+            <span class="unit" id="unitF" onclick="switchUnit('F')">°F</span>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <div class="input-wrap">
+            <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="cityInput" placeholder="Enter city — e.g. Manila, Tokyo, London…" autocomplete="off"/>
+          </div>
+          <button id="searchBtn" onclick="fetchWeather()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Search
+          </button>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-box" id="errorCard" style="display:none">
+          <span class="err-icon">⚠</span>
+          <div>
+            <div class="err-title">City not found</div>
+            <div class="err-msg" id="errMsg">—</div>
+          </div>
+        </div>
+
+        <!-- WEATHER PANEL -->
+        <div id="weatherPanel" style="display:none">
+
+          <!-- CURRENT ROW -->
+          <div class="cur-row">
+            <div class="cur-left">
+              <div class="cur-icon" id="curIcon">🌤️</div>
+              <div class="cur-info">
+                <div class="cur-temp" id="curTemp">—</div>
+                <div class="cur-cond" id="curCondition">—</div>
+                <div class="cur-loc"  id="curLocation">—</div>
+              </div>
+            </div>
+            <div class="cur-right">
+              <div class="cur-detail-title">Weather</div>
+              <div class="cur-detail-dt" id="curDatetime">—</div>
+            </div>
+          </div>
+
+          <!-- STAT TILES -->
+          <div class="stat-tiles">
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">💧</div><div class="st-label">Humidity</div></div>
+              <div class="st-value" id="curHumidity">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">🌬</div><div class="st-label">Wind</div></div>
+              <div class="st-value" id="curWind">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">🌡</div><div class="st-label">Feels Like</div></div>
+              <div class="st-value" id="curFeels">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">👁</div><div class="st-label">Visibility</div></div>
+              <div class="st-value" id="curVis">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">📊</div><div class="st-label">Pressure</div></div>
+              <div class="st-value" id="curPressure">—</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-top"><div class="st-icon">🌧</div><div class="st-label">Precipitation</div></div>
+              <div class="st-value" id="curPrecip">—</div>
+            </div>
+          </div>
+
+          <!-- CHART TABS -->
+          <div class="tab-row">
+            <button class="wtab active" onclick="switchChart('temp',this)">Temperature</button>
+            <button class="wtab" onclick="switchChart('precip',this)">Precipitation</button>
+            <button class="wtab" onclick="switchChart('wind',this)">Wind</button>
+          </div>
+
+          <!-- CHART -->
+          <div class="chart-wrap">
+            <canvas id="forecastChart"></canvas>
+          </div>
+          <div class="hourly-row" id="hourlyRow"></div>
+
+          <!-- DIVIDER -->
+          <div class="h-divider"></div>
+
+          <!-- 7-DAY FORECAST -->
+          <div class="daily-label">7-Day Forecast</div>
+          <div class="daily-row" id="dailyRow"></div>
+
+        </div><!-- end weatherPanel -->
+      </div><!-- end search-card -->
+    </div><!-- end hero-inner -->
+  </section>
+
+  <!-- ═══ ABOUT ═══ -->
+  <section class="about-section" id="about">
+    <div class="about-inner">
+      <div class="about-text">
+        <div class="section-tag">About This Project</div>
+        <h2 class="section-title">Lab Work 1 — AJAX Web Integration</h2>
+        <p class="section-body">This project demonstrates how to integrate a third-party web service into a web application using <strong>AJAX</strong> (Asynchronous JavaScript and XML). It uses the browser's native <code>fetch()</code> API to make live, non-blocking HTTP requests to OpenWeatherMap.</p>
+        <p class="section-body">Built for cloud IDEs — deploy to <strong>Replit</strong>, <strong>CodeSandbox</strong>, or <strong>Glitch</strong> and share the live link instantly.</p>
+      </div>
+      <div class="how-cards">
+        <div class="how-card">
+          <div class="how-num">01</div>
+          <div class="how-title">User Input</div>
+          <div class="how-body">Type a city name and press Search. No page reload happens.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02</div>
+          <div class="how-title">AJAX Request</div>
+          <div class="how-body"><code>fetch()</code> fires two parallel async HTTP GET requests to OpenWeatherMap.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03</div>
+          <div class="how-title">JSON Response</div>
+          <div class="how-body">The API returns a JSON payload. <code>res.json()</code> parses it into a JS object.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">04</div>
+          <div class="how-title">DOM Update</div>
+          <div class="how-body">Weather cards, chart, and forecast render dynamically — zero page refresh.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="logo-icon">🌤</span>
+        <span class="logo-text">Sulyap<span class="logo-accent">Langit</span></span>
+      </div>
+      <div class="footer-info">
+        Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap API</a> &nbsp;·&nbsp;
+        Lab Work 1 &nbsp;·&nbsp; AJAX Integration
+      </div>
+      <div class="footer-stack">HTML &nbsp;·&nbsp; CSS &nbsp;·&nbsp; JavaScript &nbsp;·&nbsp; Chart.js</div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
